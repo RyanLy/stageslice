@@ -37,6 +37,8 @@ bool Theme::begin(HDC dc, RECT r, UINT dpi, UINT32 background) {
     }
     if (FAILED(canvas->BindDC(dc,&r))) return false;
     canvas->SetDpi(float(dpi),float(dpi));
+    // Avoid RGB subpixel fringes on OLED panels and in re-scaled screenshots.
+    canvas->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
     canvas->BeginDraw();
     canvas->Clear(ColorF(background));
     return true;
@@ -121,6 +123,7 @@ void Theme::display(Rect r, std::wstring_view name, std::wstring_view resolution
 
 void Theme::slider(Rect r, int thumb, int start, int end, bool enabled, bool hot, bool focus) {
     float y = r.h*.5f;
+    thumb = std::clamp(thumb,8,std::max(8,r.w-8));
     canvas->DrawLine(Point2F(float(start),y),Point2F(float(end),y),color(0x545e70),4);
     auto pen = color(enabled ? mint : dim);
     canvas->DrawLine(Point2F(float(start),y),Point2F(float(thumb),y),pen,4);
@@ -176,6 +179,10 @@ void Theme::diagram(Rect frame, Rect screen, const Region& region) {
     canvas->FillRectangle(RectF(a.x,f.top,b.x,a.y),shade);
     canvas->FillRectangle(RectF(a.x,b.y,b.x,f.bottom),shade);
     canvas->DrawRoundedRectangle(RoundedRect(bounds(frame,-5),16,16),color(bg),10);
+    // Mask the corners outside the rounded selection with the same shadow.
+    canvas->PushAxisAlignedClip(RectF(a.x,a.y,b.x,b.y),D2D1_ANTIALIAS_MODE_ALIASED);
+    canvas->DrawRoundedRectangle(RoundedRect(RectF(a.x-3,a.y-3,b.x+3,b.y+3),13,13),color(0x080d20,.56f),6);
+    canvas->PopAxisAlignedClip();
     canvas->DrawRoundedRectangle(RoundedRect(RectF(a.x+1.5f,a.y+1.5f,b.x-1.5f,b.y-1.5f),9,9),color(mint),3);
 }
 }

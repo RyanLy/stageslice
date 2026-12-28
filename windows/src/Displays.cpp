@@ -7,6 +7,7 @@ static BOOL CALLBACK enumerate(HMONITOR monitor, HDC, LPRECT, LPARAM data) {
     if (!GetMonitorInfoW(monitor, &info)) return TRUE;
     std::wstring name = info.szDevice;
     if (name.find(L"\\\\.\\") == 0) name.erase(0,4);
+    if (name.starts_with(L"DISPLAY")) name.replace(0,7,L"Display ");
     reinterpret_cast<std::vector<Screen>*>(data)->push_back(
         {info.szDevice,name,rect(info.rcMonitor),rect(info.rcWork)});
     return TRUE;

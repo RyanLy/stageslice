@@ -8,6 +8,10 @@ static void check(bool result, int line) {
 #define CHECK(...) check((__VA_ARGS__),__LINE__)
 
 int main() {
+    CHECK(panelDpi(96,1920,1080)==96);
+    CHECK(panelDpi(192,3840,2160)==192);
+    CHECK(panelDpi(192,1008,640)*panelHeight<=640*96);
+    CHECK(panelDpi(144,600,1200)*panelWidth<=600*96);
     for (int w : {1365,1920,3440,3841,5120}) {
         Rect screen{-w,-80,w,1440};
         for (int n : {2,3}) {

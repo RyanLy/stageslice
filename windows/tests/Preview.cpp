@@ -1,18 +1,19 @@
 // Render just the control window in-process, without opening a live capture.
-#include "../src/App.cpp"
+#include "App.hpp"
 #include <fstream>
-#include <iostream>
 
-static bool preview(HWND window, int dpi, const char* mode) {
+static bool preview(stageslice::App& app, HWND window, int dpi, const char* mode) {
     RECT r{};
-    SendMessage(window,WM_DPICHANGED,MAKELONG(dpi,dpi),reinterpret_cast<LPARAM>(&r));
-    const int width = MulDiv(488,dpi,96), height = MulDiv(516,dpi,96);
+    app.resize(dpi,0,0,{0,0,4096,4096});
+    const int width = MulDiv(stageslice::panelWidth,dpi,96), height = MulDiv(stageslice::panelHeight,dpi,96);
     // Simulated DPI doesn't change the host desktop's actual nonclient metrics.
     RECT client{}, outer{};
     GetClientRect(window,&client);
     GetWindowRect(window,&outer);
     SetWindowPos(window,nullptr,0,0,width+outer.right-outer.left-client.right,
                  height+outer.bottom-outer.top-client.bottom,SWP_NOACTIVATE | SWP_NOZORDER);
+    GetClientRect(window,&client);
+    if (client.right!=width || client.bottom!=height) return false;
     HDC dc = CreateCompatibleDC(nullptr);
     BITMAPINFO info{};
     auto& header = info.bmiHeader;
@@ -50,28 +51,29 @@ static bool preview(HWND window, int dpi, const char* mode) {
     return out.good();
 }
 
+// Allow offscreen rendering at 200% even on the runner's 1024 x 768 desktop.
+static LRESULT CALLBACK allowLargeWindow(HWND w, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR) {
+    if (msg==WM_GETMINMAXINFO) {
+        reinterpret_cast<MINMAXINFO*>(lp)->ptMaxTrackSize={4096,4096};
+        return 0;
+    }
+    return DefSubclassProc(w,msg,wp,lp);
+}
+
 int main() {
-    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    INITCOMMONCONTROLSEX common{sizeof(common),ICC_BAR_CLASSES};
-    InitCommonControlsEx(&common);
-    WNDCLASSW type{};
-    type.lpfnWndProc=stageslice::App::procedure;
-    type.hInstance=GetModuleHandle(nullptr);
-    type.lpszClassName=L"Preview";
-    if (!RegisterClassW(&type)) return 1;
     stageslice::App app;
-    HWND window=CreateWindowW(type.lpszClassName,L"Preview",WS_OVERLAPPED | WS_CAPTION |
-        WS_MINIMIZEBOX | WS_SYSMENU | WS_CLIPCHILDREN,0,0,488,516,nullptr,nullptr,type.hInstance,&app);
+    HWND window=app.open(GetModuleHandle(nullptr));
     if (!window) return 2;
+    SetWindowSubclass(window,allowLargeWindow,1,0);
     ShowWindow(window,SW_SHOWNOACTIVATE);
     for (int dpi : {96,120,144,192}) {
         SendDlgItemMessage(window,stageslice::halves,BM_CLICK,0,0);
-        if (!preview(window,dpi,"halves")) return 3;
+        if (!preview(app,window,dpi,"halves")) return 3;
         SendDlgItemMessage(window,stageslice::thirds,BM_CLICK,0,0);
         SendDlgItemMessage(window,stageslice::middle,BM_CLICK,0,0);
-        if (!preview(window,dpi,"thirds")) return 4;
+        if (!preview(app,window,dpi,"thirds")) return 4;
         SendDlgItemMessage(window,stageslice::custom,BM_CLICK,0,0);
-        if (!preview(window,dpi,"custom")) return 5;
+        if (!preview(app,window,dpi,"custom")) return 5;
     }
     DestroyWindow(window);
 }

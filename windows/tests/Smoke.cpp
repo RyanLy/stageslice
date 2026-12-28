@@ -33,12 +33,17 @@ int wmain(int argc,wchar_t** argv) {
             if (!control || !IsWindowVisible(control) || !IsWindowEnabled(control)) return false;
             return bool(SendMessageTimeoutW(control,BM_CLICK,0,0,SMTO_ABORTIFHUNG,2500,nullptr));
         };
+        if (!click(L"Thirds") || !click(L"Center") || !click(L"16:9")) return 12;
+        if (!click(L"Custom") || click(L"Left")) return 13;
+        if (!click(L"Pointer on") || !click(L"Pointer off")) return 14;
+        if (!click(L"Halves") || click(L"Center")) return 15;
         if (!click(L"Right") || !click(L"Left")) return 4;
         if (!click(L"Open share window") || !waitFor(L"StageSliceOutput",true)) return 5;
         wchar_t title[128]{};
         GetWindowTextW(find(L"StageSliceOutput"),title,128);
         if (wcscmp(title,L"StageSlice — Share this window")) return 11;
         Sleep(350);
+        if (click(L"Custom") || click(L"Pointer on")) return 16;
         if (!click(L"Pause")) return 6;
         if (!click(L"Resume")) return 7;
         if (!click(L"Stop") || !waitFor(L"StageSliceOutput",false)) return 8;

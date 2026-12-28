@@ -2,6 +2,13 @@
 #include <algorithm>
 
 namespace stageslice {
+constexpr int panelWidth = 488, panelHeight = 516;
+inline unsigned panelDpi(unsigned requested, int width, int height) {
+    if (width<=0 || height<=0) return requested;
+    int limit = std::min(width*96/panelWidth,height*96/panelHeight);
+    return std::min(requested,unsigned(std::max(1,limit)));
+}
+
 struct Rect {
     int x, y, w, h;
     int right() const { return x + w; }

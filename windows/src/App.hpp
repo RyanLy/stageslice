@@ -1,3 +1,4 @@
+#pragma once
 #include "Theme.hpp"
 #include "View.hpp"
 #include <commctrl.h>
@@ -135,8 +136,19 @@ class App {
         layout();
     }
 
-    void resize(UINT newDpi, int x, int y) {
-        dpi = newDpi;
+    void resizeForMonitor(UINT newDpi, int x, int y) {
+        MONITORINFO info{};
+        info.cbSize=sizeof(info);
+        GetMonitorInfo(MonitorFromPoint({x+px(24),y+px(24)},MONITOR_DEFAULTTONEAREST),&info);
+        resize(newDpi,x,y,rect(info.rcWork));
+    }
+
+public:
+    void resize(UINT newDpi, int x, int y, Rect work) {
+        RECT border{};
+        AdjustWindowRectExForDpi(&border,DWORD(GetWindowLongPtr(hwnd,GWL_STYLE)),FALSE,0,newDpi);
+        int frameW=border.right-border.left, frameH=border.bottom-border.top;
+        dpi = panelDpi(newDpi,work.w-frameW,work.h-frameH);
         auto oldFont = listFont;
         listFont = CreateFontW(-px(15),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
             OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
@@ -144,12 +156,16 @@ class App {
         send(display,CB_SETITEMHEIGHT,0,px(30));
         send(display,CB_SETITEMHEIGHT,WPARAM(-1),px(32));
         if (oldFont) DeleteObject(oldFont);
-        RECT r{0,0,px(488),px(516)};
-        AdjustWindowRectExForDpi(&r,DWORD(GetWindowLongPtr(hwnd,GWL_STYLE)),FALSE,0,dpi);
-        SetWindowPos(hwnd,nullptr,x,y,r.right-r.left,r.bottom-r.top,SWP_NOZORDER | SWP_NOACTIVATE);
+        int w=px(panelWidth)+frameW, h=px(panelHeight)+frameH;
+        if (work.w>0 && work.h>0) {
+            x=std::clamp(x,work.x,std::max(work.x,work.right()-w));
+            y=std::clamp(y,work.y,std::max(work.y,work.bottom()-h));
+        }
+        SetWindowPos(hwnd,nullptr,x,y,w,h,SWP_NOZORDER | SWP_NOACTIVATE);
         layout();
     }
 
+private:
     void layout() {
         bool running = active(), customMode = region.layout == Layout::custom;
         auto place = [&](int id,int x,int y,int w,int h,bool show=true) {
@@ -157,7 +173,7 @@ class App {
             EnableWindow(child(id),id>=pause || (!running && (id!=start || !available.empty())));
             ShowWindow(child(id),show ? SW_SHOWNA : SW_HIDE);
         };
-        place(display,24,62,440,230);
+        place(display,24,66,440,230);
         for (int i=0;i<4;i++) place(halves+i,24+i*112,114,104,34);
         bool halvesMode = region.layout == Layout::halves;
         place(left,24,304,halvesMode ? 216 : 142,34,!customMode);
@@ -253,12 +269,12 @@ public:
             buildControls();
             RECT initial{};
             GetWindowRect(hwnd,&initial);
-            resize(GetDpiForWindow(hwnd),initial.left,initial.top);
+            resizeForMonitor(GetDpiForWindow(hwnd),initial.left,initial.top);
             return 0;
         }
         case WM_DPICHANGED: {
             auto r = reinterpret_cast<RECT*>(lp);
-            resize(HIWORD(wp),r->left,r->top);
+            resizeForMonitor(HIWORD(wp),r->left,r->top);
             return 0;
         }
         case WM_COMMAND: command(LOWORD(wp),HIWORD(wp)); return 0;
@@ -287,10 +303,14 @@ public:
         }
         case WM_PRINTCLIENT: paint(reinterpret_cast<HDC>(wp)); return 0;
         case WM_ERASEBKGND: return TRUE;
-        case WM_DISPLAYCHANGE:
+        case WM_DISPLAYCHANGE: {
+            RECT current{};
+            GetWindowRect(hwnd,&current);
+            resizeForMonitor(GetDpiForWindow(hwnd),current.left,current.top);
             if (active()) PostMessage(hwnd,endSession,1,0);
             else refresh();
             return 0;
+        }
         case WM_POWERBROADCAST:
             if (wp==PBT_APMSUSPEND) finish();
             return TRUE;
@@ -317,28 +337,20 @@ public:
         auto app = reinterpret_cast<App*>(GetWindowLongPtrW(w,GWLP_USERDATA));
         return app ? app->handle(msg,wp,lp) : DefWindowProcW(w,msg,wp,lp);
     }
-};
-}
 
-int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int show) {
-    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    INITCOMMONCONTROLSEX common{sizeof(common),ICC_BAR_CLASSES};
-    InitCommonControlsEx(&common);
-    WNDCLASSW type{};
-    type.lpfnWndProc=stageslice::App::procedure;
-    type.hInstance=instance;
-    type.lpszClassName=L"StageSlice";
-    type.hCursor=LoadCursor(nullptr,IDC_ARROW);
-    type.hIcon=LoadIcon(instance,MAKEINTRESOURCE(1));
-    if (!RegisterClassW(&type)) return 1;
-    stageslice::App app;
-    HWND main=CreateWindowExW(0,type.lpszClassName,L"StageSlice",WS_OVERLAPPED | WS_CAPTION | WS_MINIMIZEBOX |
-        WS_SYSMENU | WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,490,502,nullptr,nullptr,instance,&app);
-    if (!main) return 1;
-    ShowWindow(main,show);
-    MSG msg{};
-    while (GetMessage(&msg,nullptr,0,0)>0) {
-        if (!IsDialogMessage(main,&msg)) { TranslateMessage(&msg); DispatchMessage(&msg); }
+    HWND open(HINSTANCE instance) {
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        INITCOMMONCONTROLSEX common{sizeof(common),ICC_BAR_CLASSES};
+        InitCommonControlsEx(&common);
+        WNDCLASSW type{};
+        type.lpfnWndProc=procedure;
+        type.hInstance=instance;
+        type.lpszClassName=L"StageSlice";
+        type.hCursor=LoadCursor(nullptr,IDC_ARROW);
+        type.hIcon=LoadIcon(instance,MAKEINTRESOURCE(1));
+        if (!RegisterClassW(&type)) return nullptr;
+        return CreateWindowExW(0,type.lpszClassName,L"StageSlice",WS_OVERLAPPED | WS_CAPTION | WS_MINIMIZEBOX |
+            WS_SYSMENU | WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,panelWidth,panelHeight,nullptr,nullptr,instance,this);
     }
-    return int(msg.wParam);
+};
 }
