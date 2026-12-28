@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+dist/
+.DS_Store
+windows/build/
+windows/out/
+.vs/
+*.user
