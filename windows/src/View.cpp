@@ -1,5 +1,6 @@
 #include "View.hpp"
 #include "Capture.hpp"
+#include "Theme.hpp"
 
 namespace stageslice {
 bool View::open(HWND parent, Rect crop, Rect target, bool cursor) {
@@ -86,11 +87,14 @@ void View::paint() {
         StretchBlt(dc,image.x,image.y,image.w,image.h,buffer,0,0,source.w,source.h,SRCCOPY);
     } else {
         FillRect(dc,&client,static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
-        SetTextColor(dc,RGB(245,245,245));
-        SetBkMode(dc,TRANSPARENT);
-        auto status = paused ? L"Paused" : overlapping ? L"Move this window outside the captured area"
-                                                        : L"Waiting for screen capture…";
-        DrawTextW(dc,status,-1,&client,DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+        UINT dpi = GetDpiForWindow(window);
+        if (theme.begin(dc,client,dpi,0)) {
+            auto status = paused ? L"Paused" : overlapping ? L"Move this window outside the captured area"
+                                                            : L"Waiting for screen capture…";
+            int w = MulDiv(client.right,96,dpi), h = MulDiv(client.bottom,96,dpi);
+            theme.text({8,0,w-16,h},status,Type::action,ink,DWRITE_TEXT_ALIGNMENT_CENTER,true);
+            theme.end(window);
+        }
     }
     EndPaint(window,&paint);
 }
@@ -110,6 +114,12 @@ LRESULT CALLBACK View::procedure(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             InvalidateRect(hwnd,nullptr,FALSE);
         }
         return 0;
+    case WM_DPICHANGED: {
+        auto r = reinterpret_cast<RECT*>(lp);
+        SetWindowPos(hwnd,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER | SWP_NOACTIVATE);
+        InvalidateRect(hwnd,nullptr,FALSE);
+        return 0;
+    }
     case WM_PAINT: self->paint(); return 0;
     case WM_ERASEBKGND: return 1;
     case WM_CLOSE: PostMessage(self->controls,endSession,0,0); return 0;

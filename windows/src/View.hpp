@@ -3,7 +3,9 @@
 
 namespace stageslice {
 constexpr UINT endSession = WM_APP + 1;
+class Theme;
 class View {
+    Theme& theme;
     HWND controls{}, window{};
     HDC buffer{};
     HBITMAP bitmap{}, original{};
@@ -14,6 +16,7 @@ class View {
     void paint();
     bool snapshot();
 public:
+    explicit View(Theme& style) : theme(style) {}
     bool open(HWND parent, Rect crop, Rect target, bool cursor);
     ~View();
     void pause(bool value);

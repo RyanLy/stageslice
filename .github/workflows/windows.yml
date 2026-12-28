@@ -18,3 +18,10 @@ jobs:
           path: windows/build/Release/StageSlice.exe
           if-no-files-found: error
           retention-days: 7
+      - run: windows/build/Release/Preview.exe
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Windows-UI
+          path: '*.bmp'
+          if-no-files-found: error
+          retention-days: 7
