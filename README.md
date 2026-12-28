@@ -51,3 +51,7 @@ cmake --build windows/build --config Release --parallel
 ctest --test-dir windows/build -C Release --output-on-failure
 .\windows\build\Release\StageSlice.exe
 ```
+
+## License
+
+StageSlice is open source under the [MIT License](LICENSE).
