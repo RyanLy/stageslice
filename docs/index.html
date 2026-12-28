@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StageSlice — Share part of your screen</title>
+  <meta name="description" content="Share a region of your desktop in a video call. A free desktop utility for macOS and Windows.">
+  <meta name="theme-color" content="#13161c">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="icon.png" width="46" height="46" alt="">StageSlice</a>
+    <nav aria-label="Main">
+      <a href="#guide">How it works</a>
+      <a href="https://github.com/RyanLy/stageslice">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.7.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3.2c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Share <em>part</em> of your screen.</h1>
+      <p>Show your demo on one side and keep your notes on the other. StageSlice turns the area you choose into a shareable window.</p>
+      <div class="downloads">
+        <a href="https://github.com/RyanLy/stageslice/releases/latest/download/StageSlice-macOS-universal.zip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 .7c.1 1.5-.6 3-1.5 4-1 1.1-2.4 1.8-3.7 1.7-.2-1.4.5-2.9 1.4-3.9A5.8 5.8 0 0 1 17 .7ZM20.9 8.5a5.4 5.4 0 0 0-2.6 4.6 5.3 5.3 0 0 0 3.2 4.8c-.4 1.3-1.2 2.7-2 3.8-1 1.3-1.9 2.3-3.4 2.2-1.4 0-2-1-3.9-1-1.8 0-2.6 1-4 1-1.5 0-2.5-1.3-3.5-2.7C2.4 18 1 12.3 3.4 9.1 4.5 7.5 6.1 6.6 8 6.6c1.5 0 3.1 1.1 4.1 1.1.9 0 2.9-1.3 4.7-1.2 1.9.1 3.3.8 4.1 2Z"/></svg>
+          Download for Mac
+        </a>
+        <a href="https://github.com/RyanLy/stageslice/releases/latest/download/StageSlice-Windows-x64.exe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1h10v10H1zm12 0h10v10H13zM1 13h10v10H1zm12 0h10v10H13z"/></svg>
+          Download for Windows
+        </a>
+      </div>
+      <a class="release" href="https://github.com/RyanLy/stageslice/releases/latest">Free preview builds · Checksums ↗</a>
+    </section>
+    <figure>
+      <fieldset aria-describedby="try">
+        <legend class="sr">Choose the shared half in this example</legend>
+        <input class="sr" type="radio" name="side" id="left" aria-label="Share the left half, sunset" checked>
+        <input class="sr" type="radio" name="side" id="right" aria-label="Share the right half, speaker notes">
+        <div class="desktop">
+          <div class="notes" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i></div>
+            <strong>Speaker notes</strong>
+            <ul>
+              <li>Show the sunset</li>
+              <li>Explain the lighting</li>
+              <li>Take questions</li>
+            </ul>
+          </div>
+          <label for="left"><span>Shared</span><span>Only you</span></label>
+          <label for="right"><span>Shared</span><span>Only you</span></label>
+        </div>
+      </fieldset>
+      <figcaption id="try">Try the demo. Pick a half to share.</figcaption>
+    </figure>
+    <section id="guide" aria-labelledby="instructions">
+      <div>
+        <h2 id="instructions">How it works</h2>
+        <ol>
+          <li><b>Choose a region.</b> Pick a monitor and select a half, a third, a 16:9 area or a custom width.</li>
+          <li><b>Open the share window.</b> Check the preview for private content. Anything in the region can appear, including notifications.</li>
+          <li><b>Share it in your call.</b> Choose <strong>Window → StageSlice — Share this window</strong>. Keep it open while presenting.</li>
+        </ol>
+        <a href="https://github.com/RyanLy/stageslice#troubleshooting">Troubleshooting ↗</a>
+      </div>
+      <img src="mac-halves.png" width="952" height="960" loading="lazy" alt="StageSlice on Mac with the left half selected and the cursor and outline turned on.">
+    </section>
+    <section class="faq" aria-label="Download information">
+      <details>
+        <summary>What do I need to run StageSlice?</summary>
+        <p>Use macOS 14 or later on Apple silicon or Intel, or Windows 10 21H2 or later on x64. Your meeting app needs to support sharing one window.</p>
+        <p>On Mac, unzip the download and grant Screen Recording access. On Windows, run the portable EXE and keep the share window outside the selected area.</p>
+        <p>The Mac preview is ad hoc signed and hasn’t been notarized. The Windows preview is unsigned. Your system may warn you or block launch.</p>
+      </details>
+      <details>
+        <summary>Does it change my display settings?</summary>
+        <p>No. StageSlice leaves your desktop and window shortcuts alone. You can keep using your favorite window manager.</p>
+      </details>
+      <details>
+        <summary>Where does my screen capture go?</summary>
+        <p>The preview stays on your computer. StageSlice doesn’t save a recording, capture audio or send your screen over the network. Your meeting app handles sharing.</p>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <span>StageSlice</span>
+    <a href="https://github.com/RyanLy/stageslice#build-from-source">Build from source</a>
+    <a href="https://github.com/RyanLy/stageslice/issues">Report an issue ↗</a>
+  </footer>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Share one part of your screen in a video call. Keep your demo on the left and your notes on the right. Switch between apps inside the shared area without changing what you share in the call.
 
-[Download for Mac](https://github.com/RyanLy/stageslice/releases/latest/download/StageSlice-macOS-universal.zip) · [Download for Windows](https://github.com/RyanLy/stageslice/releases/latest/download/StageSlice-Windows-x64.exe) · [Release notes and checksums](https://github.com/RyanLy/stageslice/releases/latest)
+[Website and demo](https://ryanly.github.io/stageslice/) · [Download for Mac](https://github.com/RyanLy/stageslice/releases/latest/download/StageSlice-macOS-universal.zip) · [Download for Windows](https://github.com/RyanLy/stageslice/releases/latest/download/StageSlice-Windows-x64.exe) · [Release notes and checksums](https://github.com/RyanLy/stageslice/releases/latest)
 
 <img src="docs/mac-halves.png" width="340" alt="StageSlice on Mac with the left half of the display selected for sharing">
 
